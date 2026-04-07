@@ -198,3 +198,146 @@ Then(
     await checkOutPage.validateConfirmationMessage(expectedMessage)
   },
 )
+
+// ── Add / Remove Items by Name ────────────────────────────────────────────────
+
+When('User adds {string} to the cart', async function (this: ICustomWorld, productName: string) {
+  if (!this.page) {
+    throw new Error('Page is not initialized')
+  }
+
+  const checkOutPage = new CheckOutPage(this.page)
+  const price = await checkOutPage.getPriceByProductName(productName)
+  this.totalPrice = (this.totalPrice ?? 0) + price
+  await checkOutPage.addProductToCartByName(productName)
+})
+
+When(
+  'User removes {string} from the cart',
+  async function (this: ICustomWorld, productName: string) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.removeProductFromCartByName(productName)
+  },
+)
+
+// ── Cart Assertions ───────────────────────────────────────────────────────────
+
+Then(
+  'User should only see {string} in the cart',
+  async function (this: ICustomWorld, productName: string) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.validateCartOnlyContainsProduct(productName)
+  },
+)
+
+Then(
+  'the cart should still contain {string}',
+  async function (this: ICustomWorld, productName: string) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.validateCartContainsProduct(productName)
+  },
+)
+
+// ── Shipping Form ─────────────────────────────────────────────────────────────
+
+When(
+  'User fills First Name as {string}, Last Name as {string}, Postal Code as {string}',
+  async function (this: ICustomWorld, firstName: string, lastName: string, postalCode: string) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.fillShippingDetails(firstName, lastName, postalCode)
+  },
+)
+
+When(
+  'User clicks on the Continue button without filling details',
+  async function (this: ICustomWorld) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.clickContinue()
+  },
+)
+
+// ── Cancel / Back Home ────────────────────────────────────────────────────────
+
+When(
+  'User clicks on the Cancel button on the Your Information page',
+  async function (this: ICustomWorld) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.clickCancel()
+  },
+)
+
+When('User clicks on the Cancel button on the Overview page', async function (this: ICustomWorld) {
+  if (!this.page) {
+    throw new Error('Page is not initialized')
+  }
+
+  const checkOutPage = new CheckOutPage(this.page)
+  await checkOutPage.clickCancel()
+})
+
+When('User clicks on the Back Home button', async function (this: ICustomWorld) {
+  if (!this.page) {
+    throw new Error('Page is not initialized')
+  }
+
+  const checkOutPage = new CheckOutPage(this.page)
+  await checkOutPage.clickBackHome()
+})
+
+// ── Redirect Assertions ───────────────────────────────────────────────────────
+
+Then('User should be redirected back to the Cart page', async function (this: ICustomWorld) {
+  if (!this.page) {
+    throw new Error('Page is not initialized')
+  }
+
+  const checkOutPage = new CheckOutPage(this.page)
+  await checkOutPage.validateOnCartPage()
+})
+
+Then('User should be redirected to the Inventory page', async function (this: ICustomWorld) {
+  if (!this.page) {
+    throw new Error('Page is not initialized')
+  }
+
+  const checkOutPage = new CheckOutPage(this.page)
+  await checkOutPage.validateOnInventoryPage()
+})
+
+// ── Error Message ─────────────────────────────────────────────────────────────
+
+Then(
+  'User should see an error message {string}',
+  async function (this: ICustomWorld, expectedMessage: string) {
+    if (!this.page) {
+      throw new Error('Page is not initialized')
+    }
+
+    const checkOutPage = new CheckOutPage(this.page)
+    await checkOutPage.validateErrorMessage(expectedMessage)
+  },
+)

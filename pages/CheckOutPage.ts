@@ -32,6 +32,10 @@ export class CheckOutPage {
   readonly itemPrice: Locator
   readonly checkoutTitle: Locator
   readonly completeHeader: Locator
+  readonly cancelBttn: Locator
+  readonly backHomeBttn: Locator
+  readonly cartItemNames: Locator
+  readonly errorMessage: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -63,6 +67,10 @@ export class CheckOutPage {
     this.itemPrice = page.locator('[data-test="inventory-item-price"]')
     this.checkoutTitle = page.locator('data-test="title"')
     this.completeHeader = page.locator('.complete-header')
+    this.cancelBttn = page.locator('[data-test="cancel"]')
+    this.backHomeBttn = page.locator('[data-test="back-to-products"]')
+    this.cartItemNames = page.locator('[data-test="inventory-item-name"]')
+    this.errorMessage = page.locator('[data-test="error"]')
   }
 
   // 1. Navigate to the site
@@ -374,5 +382,85 @@ export class CheckOutPage {
   async validateConfirmationMessage(expectedMessage: string) {
     // toHaveText is "web-first": it waits and ignores extra whitespace
     await expect(this.completeHeader).toHaveText(expectedMessage)
+  }
+
+  // Add a specific product to cart from the Inventory page by name
+  async addProductToCartByName(productName: string) {
+    const slug = productName.toLowerCase().replace(/ /g, '-')
+    const addBtn = this.page.locator(`[data-test="add-to-cart-${slug}"]`)
+    await expect(addBtn).toBeVisible()
+    await addBtn.click()
+  }
+
+  // Remove a specific product from the cart by name
+  async removeProductFromCartByName(productName: string) {
+    const slug = productName.toLowerCase().replace(/ /g, '-')
+    const removeBtn = this.page.locator(`[data-test="remove-${slug}"]`)
+    await expect(removeBtn).toBeVisible()
+    await removeBtn.click()
+  }
+
+  // Get price of a specific product on the Inventory page by name
+  async getPriceByProductName(productName: string): Promise<number> {
+    const priceText = await this.page
+      .locator('[data-test="inventory-item"]')
+      .filter({ hasText: productName })
+      .locator('[data-test="inventory-item-price"]')
+      .innerText()
+    return parseFloat(priceText.replace('$', ''))
+  }
+
+  // Fill checkout shipping form with specific values
+  async fillShippingDetails(firstName: string, lastName: string, postalCode: string) {
+    await this.checkOutFirstName.fill(firstName)
+    await this.checkOutLastName.fill(lastName)
+    await this.checkOutZipCode.fill(postalCode)
+  }
+
+  // Click the Cancel button (works on both step-one and step-two)
+  async clickCancel() {
+    await expect(this.cancelBttn).toBeVisible()
+    await this.cancelBttn.click()
+  }
+
+  // Click the Back Home button on the confirmation page
+  async clickBackHome() {
+    await expect(this.backHomeBttn).toBeVisible()
+    await this.backHomeBttn.click()
+  }
+
+  // Verify current page is the Cart page
+  async validateOnCartPage() {
+    await expect(this.page).toHaveURL(/.*cart\.html/)
+  }
+
+  // Verify current page is the Inventory page
+  async validateOnInventoryPage() {
+    await expect(this.page).toHaveURL(/.*inventory\.html/)
+  }
+
+  // Verify the shopping cart badge is NOT visible
+  async validateCartBadgeNotVisible() {
+    await this.page.waitForURL(/.*inventory\.html/)
+    await expect(this.inventoryContainer).toBeVisible()
+    await expect(this.shoppingCartBadge).toHaveCount(0)
+  }
+
+  // Verify the cart contains a specific product by name
+  async validateCartContainsProduct(productName: string) {
+    const allNames = await this.cartItemNames.allTextContents()
+    expect(allNames).toContain(productName)
+  }
+
+  // Verify the cart only contains one specific product
+  async validateCartOnlyContainsProduct(productName: string) {
+    await expect(this.cartItemNames).toHaveCount(1)
+    await expect(this.cartItemNames.first()).toHaveText(productName)
+  }
+
+  // Verify an error message is shown on the checkout form
+  async validateErrorMessage(expectedMessage: string) {
+    await expect(this.errorMessage).toBeVisible()
+    await expect(this.errorMessage).toContainText(expectedMessage)
   }
 }
