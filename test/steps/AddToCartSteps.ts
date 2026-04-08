@@ -117,7 +117,7 @@ When('I click on Remove button', async function (this: ICustomWorld) {
   const inventoryPage = new InventoryPage(this.page)
   await inventoryPage.clickRemoveBttn()
 })
-When('the shopping cart badge should not be visible', async function (this: ICustomWorld) {
+Then('the shopping cart badge should not be visible', async function (this: ICustomWorld) {
   if (!this.page) {
     throw new Error('Page is not initialized')
   }
